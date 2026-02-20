@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Bible Knowledge Assessment</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg, #e0f7fa, #fce4ec);
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 950px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+h1 {
+    text-align: center;
+    color: #4a148c;
+    margin-bottom: 20px;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.stage-title {
+    margin-top: 30px;
+    padding: 12px 15px;
+    background: #7b1fa2;
+    color: white;
+    border-radius: 10px;
+    font-weight: 500;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+}
+
+fieldset {
+    border: none;
+    margin-bottom: 20px;
+    padding: 20px;
+    border-radius: 10px;
+    background: #f3e5f5;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+legend {
+    font-weight: 600;
+    font-size: 18px;
+    color: #4a148c;
+    margin-bottom: 10px;
+}
+
+label {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #ede7f6;
+}
+
+label:hover {
+    background: #d1c4e9;
+}
+
+input[type="radio"] {
+    margin-right: 10px;
+}
+
+.correct { color: green; font-weight: bold; background: #d0f8ce; padding: 8px; border-radius:5px;}
+.wrong { color: red; font-weight: bold; text-decoration: underline; background: #ffcdd2; padding:8px; border-radius:5px;}
+
+button {
+    padding: 14px 25px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.3s;
+    font-weight: 500;
+}
+
+button[type="submit"] {
+    background: #7b1fa2;
+    color: #fff;
+}
+
+button[type="submit"]:hover {
+    background: #6a1b9a;
+}
+
+#clearBtn {
+    background: #c2185b;
+    color: #fff;
+    margin-left: 10px;
+}
+
+#clearBtn:hover {
+    background: #ad1457;
+}
+
+#result {
+    margin-top: 30px;
+    padding: 25px;
+    border-radius: 15px;
+    display: none;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px){
+    .container {
+        margin: 20px;
+        padding: 20px;
+    }
+    button {
+        width: 100%;
+        margin: 10px 0 0 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Advanced Bible Knowledge Assessment</h1>
+
+<form id="quizForm">
+
+<input type="text" id="candidateName" placeholder="Enter your full name" required>
+
+<div id="quizContainer"></div>
+
+<button type="submit">Submit Assessment</button>
+<button type="button" id="clearBtn">Clear Form</button>
+
+</form>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+// QUESTION BANK
+const questionBank = {
+easy: [
+{q:"Who built the ark?", options:["Noah","Moses","David","Abraham"], answer:0},
+{q:"Who was swallowed by a great fish?", options:["Jonah","Peter","Paul","Elijah"], answer:0},
+{q:"Who killed Goliath?", options:["David","Saul","Samuel","Solomon"], answer:0},
+{q:"Where was Jesus born?", options:["Bethlehem","Nazareth","Jerusalem","Rome"], answer:0},
+{q:"Who parted the Red Sea?", options:["Moses","Aaron","Joshua","Elijah"], answer:0}
+],
+
+medium: [
+{q:"Who was the high priest when Jesus was crucified?", options:["Caiaphas","Annas","Gamaliel","Zadok"], answer:0},
+{q:"Which prophet confronted King David about Bathsheba?", options:["Nathan","Elijah","Isaiah","Jeremiah"], answer:0},
+{q:"How many books are in the New Testament?", options:["27","24","39","66"], answer:0},
+{q:"Who succeeded Moses as leader of Israel?", options:["Joshua","Aaron","Caleb","Samuel"], answer:0},
+{q:"Which disciple denied Jesus three times?", options:["Peter","John","James","Matthew"], answer:0}
+],
+
+hard: [
+{q:"In Daniel 7, what were the four beasts symbolic of?", options:["Four kingdoms","Four prophets","Four plagues","Four angels"], answer:0},
+{q:"Which king saw the handwriting on the wall?", options:["Belshazzar","Nebuchadnezzar","Darius","Cyrus"], answer:0},
+{q:"Who was Melchizedek described as in Hebrews?", options:["King of Salem and priest of God","A Levite warrior","A Roman governor","A prophet in exile"], answer:0},
+{q:"What is the Greek word for 'Word' in John 1:1?", options:["Logos","Agape","Koinonia","Doulos"], answer:0},
+{q:"Who interpreted Pharaoh's dreams in Egypt?", options:["Joseph","Daniel","Moses","Aaron"], answer:0}
+]
+};
+
+let currentQuestions = [];
+
+function getRandomQuestions(array, count) {
+    let shuffled = array.sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, count);
+}
+
+function loadQuiz() {
+    currentQuestions = [
+        ...getRandomQuestions(questionBank.easy,2),
+        ...getRandomQuestions(questionBank.medium,2),
+        ...getRandomQuestions(questionBank.hard,2)
+    ];
+
+    const container = document.getElementById("quizContainer");
+    container.innerHTML = "";
+
+    currentQuestions.forEach((item,index) => {
+        let fieldset = document.createElement("fieldset");
+        fieldset.innerHTML = `<legend>${index+1}. ${item.q}</legend>`;
+        item.options.forEach((opt,i) => {
+            fieldset.innerHTML += `<label><input type="radio" name="q${index}" value="${i}" required> ${opt}</label><br>`;
+        });
+        container.appendChild(fieldset);
+    });
+}
+
+loadQuiz();
+
+// SUBMIT
+document.getElementById("quizForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    let name = document.getElementById("candidateName").value.trim();
+    if(name===""){ alert("Enter your full name."); return; }
+
+    let score = 0;
+    currentQuestions.forEach((item,index)=>{
+        let selected = document.querySelector(`input[name="q${index}"]:checked`);
+        let options = document.querySelectorAll(`input[name="q${index}"]`);
+        options.forEach(opt=>{
+            let label = opt.parentElement;
+            label.classList.remove("correct","wrong");
+            if(parseInt(opt.value)===item.answer){ label.classList.add("correct"); }
+            if(opt.checked && parseInt(opt.value)!==item.answer){ label.classList.add("wrong"); }
+        });
+        if(selected && parseInt(selected.value)===item.answer){ score++; }
+    });
+
+    let resultDiv = document.getElementById("result");
+    resultDiv.style.display="block";
+    let evaluation="";
+    if(score<=2){ resultDiv.style.background="#f8d7da"; evaluation="Beginner – Study deeper."; }
+    else if(score<=4){ resultDiv.style.background="#fff3cd"; evaluation="Intermediate – Strong understanding."; }
+    else{ resultDiv.style.background="#d4edda"; evaluation="Advanced – Excellent Biblical Knowledge."; }
+
+    resultDiv.innerHTML=`
+        <h2>Result</h2>
+        <p><strong>Name:</strong> ${name}</p>
+        <p><strong>Score:</strong> ${score} / 6</p>
+        <p><strong>Evaluation:</strong> ${evaluation}</p>
+        <p><em>Correct answers are green; incorrect selections are red and underlined.</em></p>
+    `;
+});
+
+// CLEAR FORM & LOAD NEW QUESTIONS
+document.getElementById("clearBtn").addEventListener("click", function(){
+    document.getElementById("quizForm").reset();
+    document.getElementById("result").style.display="none";
+    document.getElementById("result").innerHTML="";
+    loadQuiz();
+});
+</script>
+
+</body>
+</html>
